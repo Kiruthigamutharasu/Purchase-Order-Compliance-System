@@ -1,88 +1,206 @@
 # Purchase Order Compliance Validation System
 
-An automated full-stack application for reviewing and validating purchase order (PO) documents against predefined company terms and conditions. Built with Python, FastAPI, and Streamlit.
+A full-stack application for automated validation of purchase order (PO) documents against predefined compliance rules. The system extracts text from uploaded PDFs, evaluates them against strict validation criteria, and provides real-time feedback with automated email notifications.
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
-In many organizations, manually reviewing purchase orders received from vendors is time-consuming and prone to inconsistencies. This system automates the preliminary validation phase. Users can upload a purchase order (PDF), and the system automatically extracts the text and compares it securely against **10 strict internal company rules**. The results are immediately shown on the UI, stored in a database, and an HTML email notification is dispatched to the user.
+Manual validation of purchase orders is time-consuming and error-prone. This system automates the validation process by:
 
----
-
-## 🏗️ Architecture & Tech Stack
-
-This project was built following a modern, decoupled **Client-Server architecture**.
-
-- **Frontend (UI & Dashboards):** Built using `Streamlit`. It provides a clean, responsive interface for users to log in, upload documents, and view validation statuses. Streamlit acts as the client that consumes frontend APIs.
-- **Backend (API & Logic):** Built using `FastAPI`. It handles complex business logic including PDF parsing, regex-based validation rules, secure routing, and database transactions.
-- **Authentication:** Integrated **Google OAuth 2.0**.
-- **Database:** `SQLite` orchestrated via `SQLAlchemy` (ORM) to store uploaded document metadata, exact validation issues, statuses, and timestamps.
-- **Document Processing:** Used `pdfplumber` to accurately extract textual data from PDF purchase orders.
-- **Notifications:** Built-in Python `smtplib` and `email.mime` modules utilized for dispatching professional HTML-styled emails via SMTP.
+* Extracting structured data from PDF documents
+* Applying deterministic rule-based validation
+* Providing immediate approval/rejection results
+* Storing validation results for auditing
+* Sending structured HTML email notifications
 
 ---
 
-## 🚀 Key Features
+## Architecture
 
-### 1. Simple Google Authentication Flow
-The system enforces users to log in before uploading. Using `authlib`, the FastAPI backend connects to Google's OAuth endpoints. Upon successful login, the FastAPI server redirects smoothly back to Streamlit, carrying the authenticated user payload.
+The application follows a decoupled client-server architecture:
 
-### 2. Dual-Dashboard System
-- **User Dashboard:** Accessible by any authenticated user. Allows uploading PDFs, displays immediate visual feedback (`Approved` or `Rejected` with itemized issues), and triggers the validation pipeline.
-- **Admin Dashboard:** Role-based access exclusively restricted to the system administrator (e.g., `keerthikiruthiga2002@gmail.com`). This pane fetches a complete historical audit log of all system validations and displays them in a neat DataFrame.
+### Frontend
 
-### 3. Rule-Based Compliance Engine (10 Rules)
-Instead of relying on unpredictable AI/LLM parsing, the system uses strict deterministic `Regex` (Regular Expressions) to validate the presence of 10 critical criteria within the PDF text:
-1. **PO Number** (`po number`, `po#`, etc.)
-2. **Vendor Name** (`vendor`, `supplier`)
-3. **Date of Issue** (`date`, `issued on`)
-4. **Total Amount** (`total`, `amount due`)
-5. **Currency** (`inr`, `usd`, `$`, `₹`)
-6. **Tax Details** (`tax`, `gst`, `vat`)
-7. **Line Items** (`qty`, `description`, `item`)
-8. **Terms & Conditions** (`terms`, `t&c`)
-9. **Authorized Signature** (`signature`, `sign`)
-10. **Address Details** (`shipping`, `billing`)
+* Built with Streamlit
+* Provides UI for authentication, file upload, and validation results
+* Displays dashboards for users and administrators
 
-*If a document fails **any** of these checks, it is flagged as `Rejected`, and exact missing parameters are logged.*
+### Backend
 
-### 4. Automated HTML Email Notifications
-Depending on the validation outcome, an automated email is triggered directly to the uploader's inbox. Using MIME parsing, the emails are constructed in pure HTML to ensure they look professional, presenting issues as bullet points rather than plain text. 
+* Built with FastAPI
+* Handles API routing, validation logic, and business rules
+* Processes PDF files and manages database operations
 
----
+### Database
 
-## 🛠️ How We Built It (Step-by-Step for Interview Prep)
+* SQLite with SQLAlchemy ORM
+* Stores document metadata, validation results, and audit logs
 
-If asked during an interview *"How did you approach this problem?"*, here is the systematic workflow we followed:
+### Authentication
 
-1. **Requirement Analysis:** We identified that the assignment mandated a FastAPI backend, a Python frontend (Streamlit), OAuth, and deterministic rule-based validation.
-2. **Database Modeling:** We designed the SQLite schema first using SQLAlchemy. We created a `documents` table to track: `id`, `filename`, `status`, `user_email`, `issues` (JSON stringified), and `timestamp`.
-3. **Backend API Construction:** We developed modular FastAPI routes (`/upload`, `/documents`, `/login`, `/auth/callback`). We ensured file upload streams (`UploadFile`) were securely handled and saved temporarily.
-4. **Validation Logic Implementation:** We used `pdfplumber` for text extraction. Then, we built the `validate_po()` service heavily utilizing Python's `re` (regex) library to execute case-insensitive parsing of the 10 core conditions.
-5. **Frontend Integration:** We authored `frontend/app.py` in Streamlit. We customized the visual layout with sidebars, `st.file_uploader`, conditionally rendered Admin/User views, and managed state using `st.query_params` to process the OAuth callback seamlessness.
-6. **Refinement:** Finally, we upgraded the existing plain-text email function into an HTML constructor using `MIMEMultipart`, ensuring the final user experience was premium and compliant.
+* Google OAuth 2.0 integration
+* Secure user identification and role-based access
 
 ---
 
-## 💻 How to Run Locally
+## Key Features
 
-You must run the backend server and frontend client simultaneously. Open two terminal instances in the root project folder.
+### Authentication
 
-### Terminal 1: Backend (FastAPI)
-```powershell
-# Activate virtual environment
-.\venv\Scripts\activate
+* Secure login using Google OAuth
+* Role-based access control (User and Admin views)
 
-# Start the uvicorn server
+### Dual Dashboard System
+
+* **User Dashboard**: Upload documents and view validation results
+* **Admin Dashboard**: View system-wide audit logs and document history
+
+### Rule-Based Validation Engine
+
+The system validates purchase orders using deterministic regex-based rules instead of AI-based parsing to ensure accuracy and reliability.
+
+Validation checks include:
+
+* PO Number
+* Vendor Name
+* Date of Issue
+* Total Amount
+* Currency
+* Tax Details
+* Line Items
+* Terms and Conditions
+* Authorized Signature
+* Address Details
+
+Documents failing any rule are marked as **Rejected**, with detailed issue reporting.
+
+---
+
+## Document Processing
+
+* Uses `pdfplumber` for text extraction from PDF files
+* Applies case-insensitive regex matching for validation
+* Ensures consistent and predictable results
+
+---
+
+## Email Notification System
+
+* Automatically sends validation results via email
+* Uses SMTP with HTML-formatted messages
+* Provides structured issue summaries for rejected documents
+
+---
+
+## Project Structure
+
+```id="6t6r2j"
+app/
+ ├── routes/        # API endpoints
+ ├── services/      # Business logic (validation, email, PDF processing)
+ ├── models/        # Database models
+ ├── schemas/       # Request/response validation
+ ├── config/        # Configuration management
+ └── main.py        # Application entry point
+
+frontend/
+ └── app.py         # Streamlit UI
+
+Screenshots/
+ └── ...            # UI previews
+```
+
+---
+
+## How It Works
+
+1. User logs in via Google OAuth
+2. Uploads a purchase order PDF
+3. Backend extracts text using pdfplumber
+4. Validation engine checks compliance rules
+5. Result is stored in the database
+6. Email notification is sent
+7. Results are displayed in the UI
+
+---
+
+## Setup Instructions
+
+### 1. Install Dependencies
+
+```bash id="2rw6xv"
+pip install -r requirements.txt
+```
+
+---
+
+### 2. Configure Environment Variables
+
+```bash id="41k3j4"
+cp .env.example .env
+```
+
+Provide:
+
+* Google OAuth credentials
+* SMTP credentials
+
+---
+
+### 3. Run Backend
+
+```bash id="zjqkkj"
 uvicorn app.main:app --reload
 ```
 
-### Terminal 2: Frontend (Streamlit)
-```powershell
-# Activate virtual environment
-.\venv\Scripts\activate
+---
 
-# Start the Streamlit app
+### 4. Run Frontend
+
+```bash id="vwr0ji"
 streamlit run frontend/app.py
 ```
+
+---
+
+## Design Decisions
+
+* Used deterministic regex validation instead of AI to ensure predictable and auditable results
+* Separated business logic into service layer for maintainability
+* Implemented role-based access for administrative visibility
+* Used HTML email formatting for improved user experience
+
+---
+
+## Challenges Solved
+
+### Reliable Document Validation
+
+Handled inconsistent PDF formats using flexible regex patterns and case-insensitive matching.
+
+### Secure Authentication Flow
+
+Implemented OAuth without relying on heavy session frameworks, ensuring stable and stateless communication.
+
+### Clean Architecture
+
+Maintained separation between API, services, and UI for scalability and clarity.
+
+---
+
+## Future Enhancements
+
+* OCR support for scanned PDFs
+* Configurable validation rules (dynamic rule engine)
+* Cloud storage for uploaded documents
+* Deployment using Docker and cloud platforms
+
+---
+
+## Author
+
+Kiruthigamutharasu
+
+---
+
