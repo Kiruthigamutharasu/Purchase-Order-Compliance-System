@@ -1,0 +1,31 @@
+.env
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+
+# Environment variables
+.env
+
+# Database
+*.db
+
+# Uploaded files (VERY IMPORTANT)
+data/uploads/
+
+# Logs & temp
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Ignore all uploaded files
+data/uploads/*
+
+# But keep the folder
+!data/uploads/.gitkeep

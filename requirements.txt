@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pdfplumber
+pydantic
+sqlalchemy
+aiosmtplib
+streamlit
+requests
+authlib
+httpx
+
